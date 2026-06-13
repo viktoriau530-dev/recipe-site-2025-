@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Кулинарный помощник</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .search-card textarea {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: Arial;
+            resize: vertical;
+        }
+
+        .search-card textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #5a67d8;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .recipe-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .recipe-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .match-badge {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-bottom: 15px;
+        }
+
+        .ingredients-section h4, .instructions-section h4 {
+            margin: 12px 0 8px 0;
+            color: #555;
+        }
+
+        .ingredients-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-left: 0;
+        }
+
+        .ingredients-list li {
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        .instructions-section p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .time-info {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        .loading, .error-message {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 15px;
+            font-size: 1.1em;
+        }
+
+        .error-message {
+            color: #856404;
+            background: #fff3cd;
+        }
+
+        /* Стили для модального окна */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 700px;
+            border-radius: 20px;
+            position: relative;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 25px;
+            top: 20px;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .modal-title {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .modal-ingredients {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .results {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍳 Кулинарный помощник</h1>
+            <p>Введите продукты, которые у вас есть, и я подберу рецепты!</p>
+        </div>
+
+        <div class="search-card">
+            <textarea id="ingredients" rows="3" placeholder="Например: курица, рис, помидоры, сыр, яйца"></textarea>
+            <button class="search-btn" onclick="searchRecipes()">🔍 Найти рецепты</button>
+        </div>
+
+        <div id="results" class="results"></div>
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="recipeModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 class="modal-title" id="modalTitle">Название рецепта</h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        async function searchRecipes() {
+            const ingredients = document.getElementById('ingredients').value;
+            const resultsDiv = document.getElementById('results');
+
+            if (!ingredients.trim()) {
+                resultsDiv.innerHTML = '<div class="error-message">⚠️ Пожалуйста, введите продукты</div>';
+                return;
+            }
+
+            resultsDiv.innerHTML = '<div class="loading">🔍 Ищу рецепты...</div>';
+
+            try {
+                const formData = new FormData();
+                formData.append('ingredients', ingredients);
+
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    resultsDiv.innerHTML = `<div class="error-message">⚠️ ${data.error}</div>`;
+                    return;
+                }
+
+                if (data.recipes.length === 0) {
+                    resultsDiv.innerHTML = '<div class="error-message">😕 Ничего не найдено. Попробуйте другие продукты.</div>';
+                    return;
+                }
+
+                resultsDiv.innerHTML = '';
+
+                data.recipes.forEach(item => {
+                    const recipe = item.recipe;
+                    const card = document.createElement('div');
+                    card.className = 'recipe-card';
+
+                    let instructions = recipe.instructions;
+                    if (Array.isArray(instructions)) {
+                        instructions = instructions.join(' ');
+                    }
+
+                    // Получаем URL рецепта (убираем текст "👉 Полный рецепт: ")
+                    let recipeUrl = recipe.instructions;
+                    if (recipeUrl && recipeUrl.includes('👉 Полный рецепт:')) {
+                        recipeUrl = recipeUrl.replace('👉 Полный рецепт:', '').trim();
+                    } else if (recipeUrl && !recipeUrl.startsWith('http')) {
+                        recipeUrl = '';
+                    }
+
+                    // Формируем строку ингредиентов для модального окна
+                    const ingredientsStr = recipe.ingredients.map(ing => ing).join(',');
+
+                    card.innerHTML = `
+                        <div class="recipe-title">🍲 ${recipe.name}</div>
+                        <div class="match-badge">🎯 Совпадение: ${item.percent}%</div>
+                        <div class="ingredients-section">
+                            <h4>📋 Ингредиенты:</h4>
+                            <ul class="ingredients-list">
+                                ${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="instructions-section">
+                            <h4>👨‍🍳 Приготовление:</h4>
+                            <p>${instructions}</p>
+                        </div>
+                        <div class="time-info">
+                            ⏱️ Время приготовления: ${recipe.time || 'не указано'} минут
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button onclick="showIngredients('${recipe.name.replace(/'/g, "\\'")}', '${ingredientsStr.replace(/'/g, "\\'")}')" style="flex: 1; background: #ff9800; padding: 12px; border: none; border-radius: 10px; color: white; font-size: 14px; cursor: pointer; font-weight: bold;">🍳 Приготовить</button>
+
+                            <a href="/proxy_recipe?url=${encodeURIComponent(recipeUrl)}" style="flex: 1; text-decoration: none;">
+                               <a href="${recipeUrl}" target="_blank" style="flex: 1; text-decoration: none;">
+    <button style="width: 100%; background: #667eea; padding: 12px; border: none; border-radius: 10px; color: white; font-size: 14px; cursor: pointer; font-weight: bold;">🔗 Открыть на Povarenok.ru</button>
+</a>
+                        </div>
+                    `;
+                    resultsDiv.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error('Ошибка:', error);
+                resultsDiv.innerHTML = '<div class="error-message">❌ Произошла ошибка. Попробуйте ещё раз.</div>';
+            }
+        }
+
+        // Функция для показа ингредиентов в модальном окне
+        function showIngredients(recipeName, ingredientsStr) {
+            const modal = document.getElementById('recipeModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+
+            modalTitle.textContent = recipeName;
+
+            const ingredientsList = ingredientsStr.split(',');
+            let ingredientsHtml = '<div class="modal-ingredients"><h4>📋 Необходимые ингредиенты:</h4><ul>';
+            for (let i = 0; i < ingredientsList.length; i++) {
+                if (ingredientsList[i].trim()) {
+                    ingredientsHtml += `<li>${ingredientsList[i].trim()}</li>`;
+                }
+            }
+            ingredientsHtml += '</ul></div>';
+
+            modalContent.innerHTML = ingredientsHtml;
+            modal.style.display = 'block';
+        }
+
+        // Закрытие модального окна по крестику
+        document.querySelector('.close-modal').addEventListener('click', function() {
+            document.getElementById('recipeModal').style.display = 'none';
+        });
+
+        // Закрытие модального окна по клику вне окна
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('recipeModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

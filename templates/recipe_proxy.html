@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }} — Кулинарный помощник</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Шапка с кнопкой назад */
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .back-btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #5a67d8;
+        }
+
+        .header h1 {
+            flex: 1;
+            font-size: 1.3em;
+            color: #333;
+            word-break: break-word;
+        }
+
+        /* Основной контент */
+        .recipe-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Секция ингредиентов */
+        .ingredients-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .ingredients-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .ingredients-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .ingredients-list li {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid #e0e0e0;
+            font-size: 0.95em;
+        }
+
+        /* Секция шагов */
+        .steps-section h2 {
+            color: #ff9800;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .steps-list {
+            padding-left: 25px;
+            margin: 0;
+        }
+
+        .steps-list li {
+            margin: 15px 0;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        /* Ссылка на оригинал */
+        .original-link {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            font-size: 0.85em;
+        }
+
+        .original-link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .original-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Стили для параграфов внутри ингредиентов */
+        .ingredients-section p {
+            margin: 10px 0;
+            line-height: 1.5;
+            color: #555;
+        }
+
+        /* Мобильная адаптация */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 1.1em;
+            }
+
+            .recipe-content {
+                padding: 20px;
+            }
+
+            .ingredients-list li {
+                font-size: 0.85em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка с кнопкой назад (теперь работает) -->
+        <div class="header">
+            <button onclick="window.location.href='/'" class="back-btn">← Назад к поиску</button>
+            <h1>{{ title }}</h1>
+        </div>
+
+        <!-- Основной контент -->
+        <div class="recipe-content">
+            <!-- Ингредиенты -->
+            <div class="ingredients-section">
+                <h2>📋 Ингредиенты</h2>
+                {{ ingredients | safe }}
+            </div>
+
+            <!-- Пошаговое приготовление -->
+            <div class="steps-section">
+                <h2>👨‍🍳 Пошаговое приготовление</h2>
+                {{ steps | safe }}
+            </div>
+
+            <!-- Ссылка на оригинал (на всякий случай) -->
+            <div class="original-link">
+                <a href="{{ original_url }}" target="_blank">🔗 Открыть оригинал на Povarenok.ru</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
